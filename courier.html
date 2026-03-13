@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Courier Guy SA · Track parcel</title>
+  <!-- Font Awesome icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+    }
+
+    body {
+      background: #f0f5fe;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    /* main card container */
+    .card {
+      max-width: 880px;
+      width: 100%;
+      background: white;
+      border-radius: 2.5rem 2.5rem 2rem 2rem;
+      box-shadow: 0 20px 35px -8px rgba(0, 70, 150, 0.25);
+      overflow: hidden;
+      border: 1px solid rgba(0, 112, 243, 0.15);
+    }
+
+    /* ----- LOGIN / TRACKING PROMPT SCREEN ----- */
+    #login-screen {
+      background: white;
+    }
+
+    .login-header {
+      background: linear-gradient(135deg, #0047ab 0%, #0047ab 55%, #f95c00 55%, #f95c00 100%);
+      padding: 2.5rem 2.2rem;
+      color: white;
+    }
+
+    .login-header h1 {
+      font-size: 2.3rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .login-header h1 i {
+      font-size: 2.0rem;
+      background: rgba(255,255,255,0.2);
+      padding: 10px;
+      border-radius: 50%;
+    }
+
+    .login-body {
+      padding: 2.5rem 2rem;
+      background: #ffffff;
+    }
+
+    .input-group {
+      margin-bottom: 2rem;
+    }
+
+    .input-group label {
+      display: block;
+      color: #0047ab;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      font-size: 1rem;
+      letter-spacing: 0.3px;
+    }
+
+    .track-input {
+      width: 100%;
+      padding: 1rem 1.2rem;
+      font-size: 1.3rem;
+      border: 2px solid #cdd9eb;
+      border-radius: 60px;
+      outline: none;
+      transition: all 0.2s;
+      background: #f9fcff;
+      letter-spacing: 1px;
+    }
+
+    .track-input:focus {
+      border-color: #f95c00;
+      box-shadow: 0 0 0 4px rgba(249, 92, 0, 0.2);
+    }
+
+    .btn-track {
+      background: #f95c00;
+      color: white;
+      border: none;
+      width: 100%;
+      padding: 1rem;
+      font-size: 1.4rem;
+      font-weight: 700;
+      border-radius: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: 0.15s;
+      border-bottom: 4px solid #b04400;
+    }
+
+    .btn-track:hover {
+      background: #e65300;
+      transform: scale(1.01);
+    }
+
+    .btn-track i {
+      font-size: 1.3rem;
+    }
+
+    .error-message {
+      color: #d32f2f;
+      margin-top: 1.2rem;
+      font-weight: 500;
+      text-align: center;
+      background: #ffeeee;
+      padding: 0.6rem;
+      border-radius: 40px;
+      display: none;
+    }
+
+    .error-message i {
+      margin-right: 6px;
+    }
+
+    .demo-hint {
+      margin-top: 2rem;
+      color: #2d425b;
+      background: #e2edff;
+      padding: 1rem;
+      border-radius: 30px;
+      font-size: 0.95rem;
+      border-left: 5px solid #f95c00;
+      text-align: center;
+    }
+
+    .demo-hint strong {
+      background: #0047ab;
+      color: white;
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+      font-family: monospace;
+      font-size: 1.2rem;
+    }
+
+    /* ----- TRACKING DETAIL SCREEN (original, with added receiver) ----- */
+    #tracking-screen {
+      display: none;
+    }
+
+    .brand-header {
+      background: linear-gradient(135deg, #0047ab 0%, #0047ab 55%, #f95c00 55%, #f95c00 100%);
+      padding: 2rem 2.2rem 1.8rem 2.2rem;
+      color: white;
+    }
+
+    .brand-header h1 {
+      font-size: 2.3rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-header h1 i {
+      font-size: 2.0rem;
+      background: rgba(255,255,255,0.2);
+      padding: 10px;
+      border-radius: 50%;
+    }
+
+    .brand-header .track-ref {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(4px);
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 1.3rem;
+      margin-top: 0.8rem;
+      border: 1px solid rgba(255,255,255,0.35);
+      letter-spacing: 1px;
+    }
+
+    /* sender/receiver row – updated with receiver */
+    .sender-info {
+      background-color: #f95c00;
+      padding: 0.8rem 2.2rem;
+      color: white;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 1.5rem 2.5rem;
+      font-weight: 500;
+      border-bottom: 3px solid #0047ab;
+    }
+
+    .sender-info span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.1rem;
+    }
+
+    .sender-info i {
+      font-size: 1.2rem;
+      width: 1.6rem;
+      color: #ffe1c4;
+    }
+
+    .sender-info .name-badge {
+      font-weight: 700;
+      background: rgba(0,0,0,0.1);
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+    }
+
+    .tracking-body {
+      padding: 2.2rem 2rem 2.5rem 2rem;
+      background: #ffffff;
+    }
+
+    .section-title {
+      color: #0047ab;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title i {
+      color: #f95c00;
+      font-size: 1.1rem;
+    }
+
+    .timeline {
+      position: relative;
+      margin-left: 12px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 23px;
+      top: 20px;
+      bottom: 20px;
+      width: 4px;
+      background: linear-gradient(
+        to bottom,
+        #0047ab 0%,
+        #0047ab 50%,
+        #f95c00 50%,
+        #f95c00 75%,
+        #dddddd 75%,
+        #dddddd 100%
+      );
+      border-radius: 4px;
+      z-index: 1;
+    }
+
+    .timeline-step {
+      display: flex;
+      gap: 1.2rem;
+      position: relative;
+      padding-bottom: 2.2rem;
+    }
+
+    .step-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      z-index: 3;
+      position: relative;
+      border: 3px solid;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      flex-shrink: 0;
+    }
+
+    .timeline-step.completed .step-icon {
+      border-color: #0047ab;
+      color: #0047ab;
+      background: #e2edff;
+    }
+
+    .timeline-step.active .step-icon {
+      border-color: #f95c00;
+      color: #f95c00;
+      background: #fff1e0;
+    }
+
+    .timeline-step.pending .step-icon {
+      border-color: #b0b0b0;
+      color: #9a9a9a;
+      background: #f5f5f5;
+    }
+
+    .step-content {
+      flex: 1;
+      padding-top: 0.2rem;
+    }
+
+    .step-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #1e2b3a;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 1rem;
+    }
+
+    .step-location {
+      font-size: 1rem;
+      font-weight: 500;
+      color: #2d3f55;
+      margin-top: 0.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .step-location i {
+      color: #f95c00;
+      width: 1.2rem;
+      font-size: 0.9rem;
+    }
+
+    .step-badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.2rem 1rem;
+      border-radius: 30px;
+      background: #eef3fc;
+      color: #0047ab;
+    }
+
+    .step-time {
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+      color: #556b82;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .step-time i {
+      color: #f95c00;
+      font-size: 0.8rem;
+    }
+
+    .footer-note {
+      margin-top: 2rem;
+      padding-top: 1.2rem;
+      border-top: 2px dashed #cdd9eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      color: #2d425b;
+      font-weight: 500;
+    }
+
+    .footer-note i {
+      color: #f95c00;
+      margin-right: 5px;
+    }
+
+    .secondary-action {
+      background: transparent;
+      border: 2px solid #0047ab;
+      color: #0047ab;
+      padding: 0.5rem 1.5rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .secondary-action:hover {
+      background: #0047ab;
+      color: white;
+    }
+
+    @media (max-width: 550px) {
+      .brand-header h1, .login-header h1 {
+        font-size: 1.8rem;
+      }
+      .track-ref {
+        font-size: 1rem;
+      }
+      .timeline::before {
+        left: 18px;
+      }
+      .step-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem;
+      }
+      .step-title {
+        font-size: 1.1rem;
+      }
+      .sender-info {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- LOGIN / TRACKING NUMBER PROMPT -->
+    <div id="login-screen">
+      <div class="login-header">
+        <h1>
+          <i class="fas fa-truck-fast"></i> 
+          The Courier Guy SA
+        </h1>
+        <div style="margin-top: 1rem; font-size: 1.2rem; opacity: 0.9;">
+          <i class="fas fa-search"></i> Track your parcel
+        </div>
+      </div>
+      <div class="login-body">
+        <div class="input-group">
+          <label for="trackingInput"><i class="fas fa-hashtag" style="color:#f95c00;"></i> Enter tracking number</label>
+          <input type="text" id="trackingInput" class="track-input" placeholder="e.g. Q44BW43C833D7" value="">
+        </div>
+        <button class="btn-track" id="trackBtn"><i class="fas fa-location-dot"></i> TRACK PARCEL</button>
+        <div class="error-message" id="errorMsg">
+          <i class="fas fa-exclamation-circle"></i> Invalid number. Please use W44BW43C833D7
+        </div>
+        <div class="demo-hint">
+          <i class="fas fa-lightbulb" style="color:#f95c00;"></i> Demo tracking number: <strong>XYZW43C833D7</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRACKING DETAILS (initially hidden) -->
+    <div id="tracking-screen">
+      <div class="brand-header">
+        <h1>
+          <i class="fas fa-truck-fast"></i> 
+          The Courier Guy SA
+        </h1>
+        <div class="track-ref">
+          <i class="fas fa-box"></i>  <span id="displayTrackingNumber">XYZW43C833D7</span>
+        </div>
+      </div>
+
+      <!-- sender & receiver row (updated with receiver) -->
+      <div class="sender-info">
+        <span><i class="fas fa-user-circle"></i> Sender:</span>
+        <span class="name-badge"><i class="fas fa-pen"></i> Awande Ngcobo</span>
+        <span><i class="fas fa-user-check"></i> Receiver:</span>
+        <span class="name-badge"><i class="fas fa-gift"></i> Nondumo Mlambo</span>
+        <span><i class="fas fa-calendar-alt"></i> 13 Mar 2025</span>
+      </div>
+
+      <div class="tracking-body">
+        <div class="section-title">
+          <i class="fas fa-map-marked-alt"></i> PARCEL JOURNEY – 4 DESTINATIONS
+        </div>
+
+        <div class="timeline">
+          <!-- STEP 1 - Workshop Pietermaritzburg (completed) -->
+          <div class="timeline-step completed">
+            <div class="step-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="step-content">
+              <div class="step-title">
+                Workshop Pietermaritzburg
+                <span class="step-badge"><i class="fas fa-check"></i> COMPLETED</span>
+              </div>
+              <div class="step-location"><i class="fas fa-map-pin"></i> 15 Industrial Rd, Pietermaritzburg</div>
+              <div class="step-time"><i class="far fa-clock"></i> 2025-03-13 · 09:45 AM</div>
+            </div>
+          </div>
+          <!-- STEP 2 - Depot in Durban (completed) -->
+          <div class="timeline-step completed">
+            <div class="step-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="step-content">
+              <div class="step-title">
+                Depot in Durban
+                <span class="step-badge"><i class="fas fa-check"></i> COMPLETED</span>
+              </div>
+              <div class="step-location"><i class="fas fa-warehouse"></i> 42 Bayhead St, Durban Harbour</div>
+              <div class="step-time"><i class="far fa-clock"></i> 2025-03-13 · 13:20 PM</div>
+            </div>
+          </div>
+          <!-- STEP 3 - On delivery process (active) -->
+          <div class="timeline-step active">
+            <div class="step-icon"><i class="fas fa-truck"></i></div>
+            <div class="step-content">
+              <div class="step-title">
+                On delivery process
+                <span class="step-badge" style="background:#fff0db; color:#f95c00;"><i class="fas fa-spinner fa-pulse"></i> IN PROGRESS</span>
+              </div>
+              <div class="step-location"><i class="fas fa-location-dot"></i> Vehicle en route · next stop: Umhlanga</div>
+              <div class="step-time"><i class="far fa-clock"></i> Expected delivery: 2025-03-13 /14· 16:30–18:30</div>
+            </div>
+          </div>
+          <!-- STEP 4 - Delivered (pending) -->
+          <div class="timeline-step pending">
+            <div class="step-icon"><i class="fas fa-circle"></i></div>
+            <div class="step-content">
+              <div class="step-title">
+                Delivered
+                <span class="step-badge" style="background:#eee; color:#666;"><i class="fas fa-hourglass-half"></i> PENDING</span>
+              </div>
+              <div class="step-location"><i class="fas fa-home"></i> Final destination — recipient address</div>
+              <div class="step-time"><i class="far fa-clock"></i> Awaiting scan</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-note">
+          <span><i class="fas fa-weight-hanging"></i> 2.4 kg · Parcel #<span id="footerTrackingNumber">W44BW43C833D7</span></span>
+          <button class="secondary-action" id="trackAnotherBtn"><i class="fas fa-search"></i> Track another parcel</button>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 0.9rem; font-size:0.8rem; color:#6b7f98; border-left: 3px solid #f95c00; padding-left: 1rem;">
+          <i class="fas fa-circle" style="color:#0047ab;"></i> Completed
+          <i class="fas fa-circle" style="color:#f95c00;"></i> Current stage
+          <i class="fas fa-circle" style="color:#ccc;"></i> Pending
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- small corner note (static) -->
+  <div style="position: fixed; bottom: 8px; right: 12px; background: rgba(0,71,171,0.1); padding: 0.3rem 1rem; border-radius: 40px; font-size:0.7rem; color:#2f4858; border:1px solid #f95c0050;">
+    <i class="fas fa-code"></i> Awande Ngcobo → Nondumo Mlambo
+  </div>
+
+  <script>
+    (function() {
+      // Elements
+      const loginScreen = document.getElementById('login-screen');
+      const trackingScreen = document.getElementById('tracking-screen');
+      const trackBtn = document.getElementById('trackBtn');
+      const trackingInput = document.getElementById('trackingInput');
+      const errorMsg = document.getElementById('errorMsg');
+      const displayTrackingSpan = document.getElementById('displayTrackingNumber');
+      const footerTrackingSpan = document.getElementById('footerTrackingNumber');
+      const trackAnotherBtn = document.getElementById('trackAnotherBtn');
+
+      const VALID_TRACKING = 'W44BW43C833D7'; // case sensitive? we'll handle case-insensitive.
+
+      // Function to show tracking screen with the number
+      function showTrackingScreen(number) {
+        // update displayed tracking number
+        if (displayTrackingSpan) displayTrackingSpan.textContent = number;
+        if (footerTrackingSpan) footerTrackingSpan.textContent = number;
+        // hide login, show tracking
+        loginScreen.style.display = 'none';
+        trackingScreen.style.display = 'block';
+      }
+
+      // Function to reset to login screen
+      function showLoginScreen() {
+        loginScreen.style.display = 'block';
+        trackingScreen.style.display = 'none';
+        trackingInput.value = ''; // clear field
+        errorMsg.style.display = 'none'; // hide error
+      }
+
+      // Event listener for track button
+      trackBtn.addEventListener('click', function() {
+        const inputVal = trackingInput.value.trim();
+        if (inputVal.toUpperCase() === VALID_TRACKING) { // allow lowercase as well
+          errorMsg.style.display = 'none';
+          showTrackingScreen(inputVal); // keep original case if needed, but we'll display as entered
+        } else {
+          errorMsg.style.display = 'block';
+        }
+      });
+
+      // Allow Enter key in input
+      trackingInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          trackBtn.click();
+        }
+      });
+
+      // Track another parcel button
+      trackAnotherBtn.addEventListener('click', function() {
+        showLoginScreen();
+      });
+
+      // Optional: if someone accesses directly, we default to login shown.
+      // Ensure tracking screen hidden initially (already via inline style or css)
+      // But we set explicitly:
+      trackingScreen.style.display = 'none';
+      loginScreen.style.display = 'block';
+
+      // If the input is prefilled with the correct number (for demo), we could optionally skip, but we keep it manual.
+    })();
+  </script>
+</body>
+</html>
